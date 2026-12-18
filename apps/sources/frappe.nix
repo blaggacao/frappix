@@ -1,5 +1,5 @@
 let
-  version = "v15.125.0";
+  version = "v15.130.1";
 in {
   pname = "frappe";
   inherit version;
@@ -11,8 +11,8 @@ in {
     type = "github";
     owner = "frappe";
     repo = "frappe";
-    narHash = "sha256-WgUtWAcxmINQS6mAWISPkb4fOhzEzdinQXempqAe0NM=";
-    rev = "e7458ff33c8c1b81f812d521a17df790804eed6d";
+    narHash = "sha256-sMCJmoQ8V2kKQE/S5SrR9ZQJzdCQdHbS55ftDIel264=";
+    rev = "c159607a478244b706e9a4ca1650cadee19a99c1";
   };
   passthru = builtins.fromJSON ''{"clone": {"since": "version-14", "upstream": {"fetch": ["+refs/heads/develop:refs/remotes/upstream/develop", "+refs/heads/version-15:refs/remotes/upstream/version-15", "+refs/heads/version-15-hotfix:refs/remotes/upstream/version-15-hotfix", "+refs/tags/v15.*:refs/remotes/upstream/tags/v15.*"], "url": "https://github.com/frappe/frappe"}}}'';
 }
