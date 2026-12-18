@@ -17,6 +17,7 @@
     name = "patched-gameplan";
     patches = [
       ./0000-build-socket-port-is-reverse-proxied.patch
+      ./0001-fix-redis-py-renamed-indexDefinition.patch
     ];
   };
   inherit (appSources.gameplan) version;
