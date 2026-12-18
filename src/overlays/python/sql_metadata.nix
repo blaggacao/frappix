@@ -25,6 +25,9 @@ buildPythonPackage rec {
     sqlparse
   ];
 
+  # - sqlparse<0.6.0,>=0.4.1 not satisfied by version 0.6.0
+  pythonRelaxDeps = ["sqlparse"];
+
   pythonImportsCheck = [
     "sql_metadata"
   ];

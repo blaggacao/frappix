@@ -49,6 +49,8 @@ buildPythonPackage rec {
   __darwinAllowLocalNetworking = true;
 
   disabledTests = [
+    # redis 7.4 adds 'himport_registry' to connection pool kwargs
+    "test_parse_connection"
     # https://github.com/rq/rq/commit/fd261d5d8fc0fe604fa396ee6b9c9b7a7bb4142f
     "test_clean_large_registry"
     "test_serializer_and_queue_argument"
