@@ -10,8 +10,7 @@
   mkAssets,
 }:
 buildPythonPackage rec {
-  inherit
-    (extractFrappeMeta src)
+  inherit (extractFrappeMeta src)
     pname
     version
     format
@@ -19,36 +18,35 @@ buildPythonPackage rec {
 
   src = mkAssets {
     inherit (appSources.frappe) pname src version;
-    yarnHash = "sha256-hpJXk8R2FTiECJQb/gxNwe3KMX3W1xkHdD0hSFJvzsU=";
+    yarnHash = "sha256-BgxxkYSFZJjLTu2ftFk5Wayc89BmoVCwfa8GBjZn4UY=";
   };
 
-  passthru =
-    appSources.frappe.passthru
-    // {
-      packages = with pkgs; [
-        mariadb
-        restic
-        wkhtmltopdf
-        which # pdfkit detects wkhtmltopdf this way
-        gzip # for manual backups from the frappe ui
-        bash
-        nodejs
-        redis
-      ];
-      test-dependencies = with python.pkgs; [
-        faker
-        hypothesis
-        responses
-        freezegun
-      ];
-    };
+  passthru = appSources.frappe.passthru // {
+    packages = with pkgs; [
+      mariadb
+      restic
+      wkhtmltopdf
+      which # pdfkit detects wkhtmltopdf this way
+      gzip # for manual backups from the frappe ui
+      bash
+      nodejs
+      redis
+    ];
+    test-dependencies = with python.pkgs; [
+      faker
+      hypothesis
+      responses
+      freezegun
+    ];
+  };
 
   nativeBuildInputs = [
     pythonRelaxDepsHook
     flit-core
   ];
 
-  propagatedBuildInputs = with python.pkgs;
+  propagatedBuildInputs =
+    with python.pkgs;
     [
       babel
       beautifulsoup4
@@ -79,7 +77,7 @@ buildPythonPackage rec {
       markdown2
       markdownify
       markupsafe
-      maxminddb #-geolite2
+      maxminddb # -geolite2
       num2words
       oauthlib
       openpyxl
@@ -231,6 +229,10 @@ buildPythonPackage rec {
     "tinycss2"
     "duckdb"
     "pyarrow"
+    # - fonttools>=4.68.0 not satisfied by version 4.63.0
+    "fonttools"
+    # - gitpython~=3.2.1 not satisfied by version 3.1.58
+    "gitpython"
   ];
 
   pythonRemoveDeps = [
@@ -247,13 +249,13 @@ buildPythonPackage rec {
   # has no tests
   doCheck = false;
 
-  pythonImportsCheck = ["frappe"];
+  pythonImportsCheck = [ "frappe" ];
 
   meta = with lib; {
     homepage = "https://github.com/frappe/frappe";
     description = "Low code web framework for real world applications, in Python and Javascript";
     changelog = "https://github.com/frappe/frappe/releases/tag/v${version}";
     license = licenses.mit;
-    maintainers = with maintainers; [];
+    maintainers = with maintainers; [ ];
   };
 }
