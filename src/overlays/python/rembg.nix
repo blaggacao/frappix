@@ -50,6 +50,11 @@ buildPythonPackage rec {
       --replace "opencv-python-headless" ""
   '';
 
+  # pymatting's numba-jitted functions are cached on import (pythonImportsCheck)
+  preConfigure = ''
+    export NUMBA_CACHE_DIR="$(mktemp -d)"
+  '';
+
   nativeBuildInputs = [
     setuptools
     wheel
