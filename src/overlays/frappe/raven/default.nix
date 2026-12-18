@@ -9,14 +9,18 @@
   mkAssets,
 }:
 buildPythonPackage rec {
-  inherit
-    (extractFrappeMeta src)
+  inherit (extractFrappeMeta src)
     pname
     version
     format
     ;
 
-  src = mkAssets appSources.raven;
+  src = mkAssets (
+    appSources.raven
+    // {
+      yarnHash = "sha256-+HsZLOhCZA5ZiNVvkO33Ib9BWTShkCJRVoiEgbT3t8A=";
+    }
+  );
   inherit (appSources.raven) passthru;
 
   nativeBuildInputs = [
@@ -39,6 +43,6 @@ buildPythonPackage rec {
     description = "Simple, open source team messaging platform";
     homepage = "https://github.com/The-Commit-Company/Raven";
     license = licenses.agpl3Only;
-    maintainers = with maintainers; [blaggacao];
+    maintainers = with maintainers; [ blaggacao ];
   };
 }
