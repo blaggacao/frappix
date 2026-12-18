@@ -11,13 +11,13 @@
   fetchYarnDeps,
   nodejs,
   yarnConfigHook,
-}: let
+}:
+let
   src = applyPatches {
     inherit (appSources.helpdesk) src;
     name = "patched-helpdesk";
     patches = [
       ./helpdesk-0001-build-socket-port-is-reverse-proxied.patch
-      ./helpdesk-0002-lock-tailwindcss-rtl.patch
     ];
   };
   inherit (appSources.helpdesk) version;
@@ -33,7 +33,7 @@
 
     yarnOfflineCache = fetchYarnDeps {
       yarnLock = "${src}/desk/yarn.lock";
-      hash = "sha256-hWi5wDhU3DvKKlG6SsSRVhPs1ByLP5CQNs6z76Cgrkk=";
+      hash = "sha256-Qu3YlW0fLjVDWxVVDjHMHOVICY9xsfY1uE+y9dPEmJY=";
     };
 
     nativeBuildInputs = [
@@ -45,7 +45,11 @@
       runHook preUnpack
 
       mkdir -p apps/helpdesk
-      ln -s ${appSources.frappe.src} apps/frappe
+      # not a symlink into the read-only store: yarn links the workspace
+      # package `@framework/ui` (apps/frappe/ui) into desk/node_modules and
+      # then mkdir's node_modules inside it, which needs a writable tree
+      cp -R ${appSources.frappe.src} apps/frappe
+      chmod -R u+w apps/frappe
       cp -R ${src}/. apps/helpdesk
       chmod -R u+w apps/helpdesk
 
@@ -55,6 +59,14 @@
 
     buildPhase = ''
       runHook preBuild
+
+      # desk/src imports `@helpdesk/shared/*`; upstream resolves that via a
+      # root-package `link:./shared` install, but we only run yarn in desk/.
+      # Copy shared *under* desk/ so that resolving its own imports
+      # (frappe-ui, vue, ...) walks up into desk/node_modules.
+      cp -R ../shared ./shared
+      mkdir -p node_modules/@helpdesk
+      ln -s ../../shared node_modules/@helpdesk/shared
 
       # `yarn install --ignore-scripts` (yarnConfigHook) skips the
       # `postinstall: patch-package` script
@@ -77,48 +89,47 @@
     '';
   };
 in
-  buildPythonPackage {
-    inherit
-      (extractFrappeMeta src)
-      pname
-      version
-      format
-      ;
+buildPythonPackage {
+  inherit (extractFrappeMeta src)
+    pname
+    version
+    format
+    ;
 
-    src = stdenv.mkDerivation {
-      pname = "helpdesk_";
-      inherit src version;
-      installPhase = ''
-        mkdir $out
-        cp -R . $out
-        cp -R ${frontend}/public/desk $out/helpdesk/public/desk
-        cp ${frontend}/www/helpdesk/index.html $out/helpdesk/www/helpdesk/index.html
-      '';
-    };
-    inherit (appSources.helpdesk) passthru;
+  src = stdenv.mkDerivation {
+    pname = "helpdesk_";
+    inherit src version;
+    installPhase = ''
+      mkdir $out
+      cp -R . $out
+      cp -R ${frontend}/public/desk $out/helpdesk/public/desk
+      cp ${frontend}/www/helpdesk/index.html $out/helpdesk/www/helpdesk/index.html
+    '';
+  };
+  inherit (appSources.helpdesk) passthru;
 
-    nativeBuildInputs = [
-      pythonRelaxDepsHook
-      flit-core
-    ];
+  nativeBuildInputs = [
+    pythonRelaxDepsHook
+    flit-core
+  ];
 
-    propagatedBuildInputs = with python.pkgs; [
-      textblob
-    ];
+  propagatedBuildInputs = with python.pkgs; [
+    textblob
+  ];
 
-    pythonRelaxDeps = [
-      "textblob"
-    ];
+  pythonRelaxDeps = [
+    "textblob"
+  ];
 
-    # would require frappe, but since frappe is almost certainly customized,
-    # we don't include it here
-    # pythonImportsCheck = ["helpdesk"];
+  # would require frappe, but since frappe is almost certainly customized,
+  # we don't include it here
+  # pythonImportsCheck = ["helpdesk"];
 
-    meta = with lib; {
-      description = "Open Source Customer Service Software";
-      # `required_apps = ["telephony"]`: deploy together with `frappix.telephony`
-      homepage = "https://github.com/frappe/helpdesk";
-      license = licenses.agpl3Only;
-      maintainers = with maintainers; [];
-    };
-  }
+  meta = with lib; {
+    description = "Open Source Customer Service Software";
+    # `required_apps = ["telephony"]`: deploy together with `frappix.telephony`
+    homepage = "https://github.com/frappe/helpdesk";
+    license = licenses.agpl3Only;
+    maintainers = with maintainers; [ ];
+  };
+}
