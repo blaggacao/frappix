@@ -262,6 +262,9 @@ in {
         PYTHON_PATH = "${cfg.penv}/${cfg.package.pythonModule.sitePackages}";
         # rembg dep of gameplan needs writable path to download onnx ML model
         U2NET_HOME = "/var/lib/${cfg.project}/downloads";
+        # ... and rembg's pymatting dep caches numba-jitted functions on import;
+        # the default locations (site-packages, $HOME) are read-only for the services
+        NUMBA_CACHE_DIR = "/var/lib/${cfg.project}/downloads/numba";
       };
 
       frappe.commonSiteConfig = {workers = cfg.workerQueues;};
